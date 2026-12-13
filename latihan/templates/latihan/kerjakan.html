@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ paket.judul }} | QuizLab</title>
+    <link rel="stylesheet" href="{% static 'latihan/quizlab.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a href="{% url 'daftar_latihan' %}">QuizLab</a>
+    </header>
+
+    <main class="shell">
+        <a href="{% url 'daftar_latihan' %}">← Kembali ke daftar latihan</a>
+        <h1>{{ paket.judul }}</h1>
+
+        {% if hasil %}
+            <section class="hero">
+                <h2>Nilai {{ nilai|floatformat:"-2" }} dari 100</h2>
+                <p>{{ jumlah_benar }} dari {{ soal|length }} jawaban benar.</p>
+            </section>
+
+            <h2>Pembahasan soal</h2>
+            <ol class="review">
+                {% for item in hasil %}
+                    <li>
+                        <strong>{{ item.soal.pertanyaan }}</strong>
+
+                        {% if item.benar %}
+                            <p class="status correct">Benar · Jawabanmu {{ item.jawaban }}</p>
+                        {% elif item.jawaban %}
+                            <p class="status incorrect">Salah · Jawabanmu {{ item.jawaban }}</p>
+                        {% else %}
+                            <p class="status incorrect">Belum dijawab</p>
+                        {% endif %}
+
+                        <p><strong>Kunci jawaban</strong> {{ item.soal.kunci_jawaban }}.</p>
+                        <p>{{ item.soal.pembahasan }}</p>
+                    </li>
+                {% endfor %}
+            </ol>
+
+            <a class="button" href="{% url 'kerjakan' paket.pk %}">Kerjakan ulang</a>
+        {% elif soal %}
+            <p>Pilih satu jawaban untuk setiap soal, lalu klik <strong>Kirim jawaban</strong>.</p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% for item in soal %}
+                    <fieldset class="question-card" aria-labelledby="pertanyaan-{{ item.pk }}">
+                        <p class="question-title" id="pertanyaan-{{ item.pk }}">
+                            {{ forloop.counter }}. {{ item.pertanyaan }}
+                        </p>
+
+                        <label>
+                            <input type="radio" name="soal_{{ item.pk }}" value="A" required>
+                            <span>A. {{ item.pilihan_a }}</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="soal_{{ item.pk }}" value="B">
+                            <span>B. {{ item.pilihan_b }}</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="soal_{{ item.pk }}" value="C">
+                            <span>C. {{ item.pilihan_c }}</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="soal_{{ item.pk }}" value="D">
+                            <span>D. {{ item.pilihan_d }}</span>
+                        </label>
+                    </fieldset>
+                {% endfor %}
+
+                <button type="submit">Kirim jawaban</button>
+            </form>
+        {% else %}
+            <p class="card">Belum ada soal di paket ini.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

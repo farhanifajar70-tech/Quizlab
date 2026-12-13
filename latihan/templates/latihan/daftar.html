@@ -1,0 +1,55 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftar Latihan | QuizLab</title>
+    <link rel="stylesheet" href="{% static 'latihan/quizlab.css' %}">
+</head>
+<body>
+    <header class="topbar site-header">
+        <a href="{% url 'daftar_latihan' %}">QuizLab</a>
+
+        {% if user.is_authenticated %}
+            <div class="account">
+                <span class="account-avatar" aria-hidden="true">
+                    {{ user.get_username|first|upper }}
+                </span>
+
+                <div class="account-info">
+                    <strong>{{ user.get_username }}</strong>
+                    <small>Sudah masuk</small>
+                </div>
+
+                <form method="post" action="{% url 'logout_siswa' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="account-button">Keluar</button>
+                </form>
+            </div>
+        {% else %}
+            <a class="account-button" href="{% url 'login_siswa' %}">Masuk</a>
+        {% endif %}
+    </header>
+
+    <main class="shell">
+        <section class="hero">
+            <h1>Pilih paket latihan</h1>
+            <p>Kerjakan soal dan lihat pembahasannya setelah selesai.</p>
+        </section>
+
+        <ul class="packages">
+            {% for item in paket %}
+                <li class="card">
+                    <h3>{{ item.judul }}</h3>
+                    <p>{{ item.topik }}</p>
+                    <a class="button" href="{% url 'kerjakan' item.pk %}"
+                       aria-label="Mulai latihan {{ item.judul }}">Mulai latihan</a>
+                </li>
+            {% empty %}
+                <li class="card">Belum ada paket latihan aktif.</li>
+            {% endfor %}
+        </ul>
+    </main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Siswa | QuizLab</title>
+    <link rel="stylesheet" href="{% static 'latihan/quizlab.css' %}">
+</head>
+<body>
+    <header class="topbar">
+        <a href="{% url 'daftar_latihan' %}">QuizLab</a>
+    </header>
+
+    <main class="shell" style="max-width: 460px;">
+        <section class="card">
+            <h1>Login siswa</h1>
+            <form method="post" class="login-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                <div class="login-field">
+                    <label for="{{ form.username.id_for_label }}">Nama pengguna</label>
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="login-field">
+                    <label for="{{ form.password.id_for_label }}">Kata sandi</label>
+                    {{ form.password }}
+                    {{ form.password.errors }}
+                </div>
+
+                <input type="hidden" name="next" value="{{ next }}">
+                <button type="submit">Masuk</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
